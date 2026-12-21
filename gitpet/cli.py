@@ -9,6 +9,7 @@ from .state import load_state, save_state
 from .pets import render_pet, mini as pet_mini, unlocked_hats, unlocked_beds, HATS, BEDS, HAT_ORDER, BED_ORDER
 from .utils import enable_vt
 from .daemon import run_daemon
+from .overlay import run_overlay
 
 
 @click.group()
@@ -70,6 +71,12 @@ def add_repo(path):
 
 
 @app.command()
+def pet():
+    """Show the always-on-top animated pet window."""
+    run_overlay()
+
+
+@app.command()
 @click.option("--interval", default=30, help="Poll interval seconds.")
 def daemon(interval):
     """Run the background watcher."""
@@ -104,7 +111,7 @@ def enable():
         bat = os.path.join(startup, "gitpet.bat")
         with open(bat, "w", encoding="utf-8") as f:
             f.write("@echo off\n")
-            f.write("start \"\" python -m gitpet daemon\n")
+            f.write("start \"\" python -m gitpet pet\n")
         click.echo(f"Autostart added: {bat}")
     else:
         # crontab @reboot
@@ -115,7 +122,7 @@ def enable():
         click.echo("Add to your shell rc:  gitpet mini")
     # start daemon now detached
     try:
-        subprocess.Popen([sys.executable, "-m", "gitpet", "daemon"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        subprocess.Popen([sys.executable, "-m", "gitpet", "pet"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         click.echo("Daemon started.")
     except Exception as e:
         click.echo(f"Could not start daemon: {e}")

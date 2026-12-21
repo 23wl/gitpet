@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gitpet"
+version = "0.1.0"
+description = "A cute ASCII pet that lives in your terminal and grows with your git commits."
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = ["click>=8"]
+
+[project.scripts]
+gitpet = "gitpet.cli:app"

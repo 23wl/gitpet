@@ -122,6 +122,7 @@ class Overlay:
         self.emote_until = 0
         self.next_emote = time.time() + random.randint(40, 90)
         self.next_blink = time.time() + random.uniform(3, 6)
+        self._terminal_active = False
 
         self.root = tk.Tk()
         self.root.overrideredirect(True)
@@ -130,6 +131,7 @@ class Overlay:
         w, h = 260, 230
         sw = self.root.winfo_screenwidth()
         self.root.geometry(f"{w}x{h}+{sw - w - 20}+20")
+        self.root.attributes("-topmost", True)
 
         self.text = tk.Text(
             self.root, bg=TRANSPARENT, bd=0, highlightthickness=0,
@@ -189,7 +191,31 @@ class Overlay:
         self.emote = emote
         self.emote_until = time.time() + seconds
 
+    def _update_zorder(self):
+        if os.name != "nt":
+            return
+        try:
+            import ctypes
+            from ctypes import wintypes
+            user32 = ctypes.windll.user32
+            hwnd = user32.GetForegroundWindow()
+            buf = ctypes.create_unicode_buffer(256)
+            user32.GetWindowTextW(hwnd, buf, 256)
+            title = buf.value.lower()
+            terms = ("terminal", "command prompt", "powershell", "git bash", "cmd.exe", "console")
+            is_term = any(t in title for t in terms)
+            if is_term != self._terminal_active:
+                self._terminal_active = is_term
+                if is_term:
+                    self.root.attributes("-topmost", False)
+                    self.root.lower()
+                else:
+                    self.root.attributes("-topmost", True)
+        except Exception:
+            pass
+
     def _tick(self):
+        self._update_zorder()
         now = time.time()
         # revert pose
         if self.pose != "normal" and now >= self.pose_until:
